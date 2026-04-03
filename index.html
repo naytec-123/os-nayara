@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ordem de Serviço - Nayara Cristina</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 20px; background: #f4f6f9; color: #333; }
+    .container { max-width: 1100px; margin: auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #1a3c5e; margin-bottom: 10px; }
+    .logo { text-align: center; margin-bottom: 20px; }
+    .logo img { max-width: 220px; }
+    .dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-bottom: 30px; }
+    label { font-weight: bold; display: block; margin-bottom: 6px; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; margin: 25px 0; }
+    th { background: #1a3c5e; color: white; padding: 12px; }
+    td { border: 1px solid #ddd; padding: 10px; }
+    tfoot td { background: #e9ecef; font-weight: bold; }
+    .btn { background: #28a745; color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-size: 1.1em; margin: 10px 5px; }
+    .btn-pdf { background: #dc3545; }
+    .btn-whatsapp { background: #25D366; }
+    .btn:hover { opacity: 0.9; }
+    .btn-remove { background: #dc3545; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+    .total-area { text-align: right; font-size: 1.5em; margin: 30px 0; color: #28a745; }
+    .condicoes { font-size: 0.95em; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; }
+    @media print { .no-print { display: none !important; } .container { box-shadow: none; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <img src="https://via.placeholder.com/220x80?text=Logo+Nayara+Cristina" alt="Logo Nayara Cristina">
+  </div>
+
+  <h1>Ordem de Serviço / Orçamento<br>Reparos Hidráulicos, Elétricos e Pequenas Reformas</h1>
+
+  <div style="text-align: right; margin-bottom: 20px;">
+    <strong>Data:</strong> <span id="data-atual"></span> &nbsp;|&nbsp; 
+    <strong>Nº OS:</strong> <span id="numero-os">00001</span>
+  </div>
+
+  <div class="dados">
+    <div>
+      <h2>Prestador</h2>
+      <label>Nome / Razão Social:</label><input type="text" id="prestador-nome" value="Nayara Cristina - Serviços Especializados">
+      <label>CPF/CNPJ:</label><input type="text" id="prestador-doc" value="000.000.000-00">
+      <label>Endereço / Cidade:</label><input type="text" id="prestador-endereco" value="Altamira - PA">
+      <label>Telefone / WhatsApp:</label><input type="text" id="prestador-telefone" value="(93) 99999-9999">
+    </div>
+
+    <div>
+      <h2>Cliente</h2>
+      <label>Nome:</label><input type="text" id="cliente-nome" required>
+      <label>CPF/CNPJ:</label><input type="text" id="cliente-doc">
+      <label>Endereço:</label><input type="text" id="cliente-endereco">
+      <label>Telefone / WhatsApp:</label><input type="text" id="cliente-telefone">
+    </div>
+  </div>
+
+  <div class="dados">
+    <div>
+      <label>Tipo de Serviço Principal:</label>
+      <select id="tipo-servico">
+        <option>Hidráulico</option>
+        <option>Elétrico</option>
+        <option>Reforma Predial</option>
+        <option>Misto</option>
+      </select>
+      <label>Problema Relatado:</label>
+      <textarea id="problema-relatado" rows="3"></textarea>
+      <label>Observações:</label>
+      <textarea id="observacoes" rows="3"></textarea>
+    </div>
+    <div>
+      <label>Data do Atendimento:</label><input type="date" id="data-atendimento">
+      <label>Validade do Orçamento:</label><input type="number" id="validade-dias" value="15" min="1"> dias
+    </div>
+  </div>
+
+  <h2>Itens do Serviço / Materiais</h2>
+  <table id="tabela-itens">
+    <thead>
+      <tr>
+        <th>Descrição</th>
+        <th style="width:90px">Qtd</th>
+        <th style="width:130px">Valor Unitário R$</th>
+        <th style="width:130px">Total R$</th>
+        <th style="width:110px">Tipo</th>
+        <th class="no-print" style="width:70px">Ação</th>
+      </tr>
+    </thead>
+    <tbody id="corpo-tabela"></tbody>
+    <tfoot>
+      <tr><td colspan="3">Subtotal</td><td id="subtotal">R$ 0,00</td><td></td><td class="no-print"></td></tr>
+      <tr><td colspan="3">Desconto</td>
+        <td><input type="number" id="desconto" value="0" step="0.01" style="width:80px;" onchange="calcular()"> 
+        <select id="tipo-desconto" onchange="calcular()"><option>%</option><option>R$</option></select></td>
+        <td></td><td class="no-print"></td></tr>
+      <tr><td colspan="3"><strong>TOTAL GERAL</strong></td><td id="total-geral" style="font-size:1.4em; color:#28a745">R$ 0,00</td><td></td><td class="no-print"></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="no-print" style="text-align:center; margin:25px 0;">
+    <button class="btn" onclick="adicionarItem()">+ Adicionar Item</button>
+  </div>
+
+  <div class="total-area no-print">
+    <button class="btn btn-pdf" onclick="gerarPDF()">📄 Gerar PDF</button>
+    <button class="btn btn-whatsapp" onclick="enviarWhatsApp()">📱 Enviar por WhatsApp</button>
+  </div>
+
+  <div class="condicoes">
+    <strong>Condições Gerais:</strong><br>
+    • Garantia de 90 dias em mão de obra.<br>
+    • Pagamento: 50% na aprovação / 50% na entrega.<br>
+    • Orçamento válido por 15 dias.<br>
+    • Aceite confirma o serviço.
+  </div>
+
+</div>
+
+<script>
+  let idLinha = 1;
+
+  document.getElementById('data-atual').textContent = new Date().toLocaleDateString('pt-BR');
+  let numOS = parseInt(localStorage.getItem('ultimaOS') || '0') + 1;
+  document.getElementById('numero-os').textContent = String(numOS).padStart(5, '0');
+  localStorage.setItem('ultimaOS', numOS);
+
+  const itensComuns = [
+    {desc: "Troca de registro de pressão 3/4", valor: 120},
+    {desc: "Instalação de torneira monocomando", valor: 180},
+    {desc: "Desentupimento hidráulico", valor: 150},
+    {desc: "Troca de tomada / interruptor", valor: 80},
+    {desc: "Instalação de ponto elétrico", valor: 120},
+    {desc: "Reparo em quadro elétrico", valor: 250},
+    {desc: "Instalação de chuveiro elétrico", valor: 200},
+    {desc: "Pintura de parede (m²)", valor: 35},
+    {desc: "Mão de obra por hora", valor: 90}
+  ];
+
+  function adicionarItem() {
+    const tbody = document.getElementById("corpo-tabela");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="text" class="descricao" placeholder="Descrição do serviço ou material" oninput="calcular()"></td>
+      <td><input type="number" class="quantidade" min="1" value="1" oninput="calcular()"></td>
+      <td><input type="number" class="valor-unit" min="0" step="0.01" value="0.00" oninput="calcular()"></td>
+      <td class="total-item">R$ 0,00</td>
+      <td><select class="tipo-item"><option>Mão de obra</option><option>Material</option></select></td>
+      <td class="no-print"><button class="btn-remove" onclick="this.parentElement.parentElement.remove();calcular()">×</button></td>
+    `;
+    tbody.appendChild(tr);
+    calcular();
+  }
+
+  function calcular() {
+    let sub = 0;
+    document.querySelectorAll("#corpo-tabela tr").forEach(row => {
+      const q = Number(row.querySelector('.quantidade').value) || 0;
+      const vu = Number(row.querySelector('.valor-unit').value) || 0;
+      const tot = q * vu;
+      row.querySelector('.total-item').textContent = "R$ " + tot.toFixed(2).replace('.', ',');
+      sub += tot;
+    });
+    document.getElementById('subtotal').textContent = "R$ " + sub.toFixed(2).replace('.', ',');
+    document.getElementById('total-geral').textContent = "R$ " + sub.toFixed(2).replace('.', ',');
+  }
+
+  function gerarPDF() { alert("Função de PDF será ativada em breve."); }
+  function enviarWhatsApp() { alert("Função de WhatsApp será ativada em breve."); }
+
+  window.onload = () => { adicionarItem(); adicionarItem(); calcular(); };
+</script>
+
+</body>
+</html>
