@@ -46,12 +46,26 @@
 
   <div class="dados">
     <div>
-      <h2>Prestador</h2>
-      <label>Nome / Razão Social:</label><input type="text" id="prestador-nome" value="Nayara Cristina - Serviços Especializados">
-      <label>CPF/CNPJ:</label><input type="text" id="prestador-doc" value="000.000.000-00">
-      <label>Endereço / Cidade:</label><input type="text" id="prestador-endereco" value="Altamira - PA">
-      <label>Telefone / WhatsApp:</label><input type="text" id="prestador-telefone" value="(93) 99999-9999">
-    </div>
+  <h2>Prestador</h2>
+  <label>Selecionar Prestador:</label>
+  <select id="selecao-prestador" onchange="preencherDadosPrestador()">
+    <option value="">-- Selecione um Prestador --</option>
+    <option value="1" data-doc="123.456.789-00" data-tel="(93) 98888-7777" data-end="Altamira - PA">Nayara Cristina</option>
+    <option value="2" data-doc="987.654.321-11" data-tel="(93) 91111-2222" data-end="Santarém - PA">João Silva</option>
+  </select>
+
+  <label>Nome / Razão Social:</label>
+  <input type="text" id="prestador-nome" readonly>
+  
+  <label>CPF/CNPJ:</label>
+  <input type="text" id="prestador-doc" readonly>
+  
+  <label>Endereço / Cidade:</label>
+  <input type="text" id="prestador-endereco" readonly>
+  
+  <label>Telefone / WhatsApp:</label>
+  <input type="text" id="prestador-telefone" readonly>
+</div>
 
     <div>
       <h2>Cliente</h2>
