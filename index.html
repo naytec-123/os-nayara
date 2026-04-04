@@ -190,6 +190,24 @@
   function enviarWhatsApp() { alert("Função de WhatsApp será ativada em breve."); }
 
   window.onload = () => { adicionarItem(); adicionarItem(); calcular(); };
+  function preencherDadosPrestador() {
+  const select = document.getElementById('selecao-prestador');
+  const opcaoSelecionada = select.options[select.selectedIndex];
+
+  if (opcaoSelecionada.value !== "") {
+    // Puxa os dados escondidos nos atributos "data-" da opção
+    document.getElementById('prestador-nome').value = opcaoSelecionada.text;
+    document.getElementById('prestador-doc').value = opcaoSelecionada.getAttribute('data-doc');
+    document.getElementById('prestador-telefone').value = opcaoSelecionada.getAttribute('data-tel');
+    document.getElementById('prestador-endereco').value = opcaoSelecionada.getAttribute('data-end');
+  } else {
+    // Limpa os campos se nada for selecionado
+    document.getElementById('prestador-nome').value = "";
+    document.getElementById('prestador-doc').value = "";
+    document.getElementById('prestador-telefone').value = "";
+    document.getElementById('prestador-endereco').value = "";
+  }
+}
 </script>
 
 </body>
